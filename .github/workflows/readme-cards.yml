@@ -26,7 +26,9 @@ jobs:
           card: stats
           options: username=${{ github.repository_owner }}&show_icons=true&hide_border=true&bg_color=0f111a&title_color=c792ea&text_color=a6accd&icon_color=82aaff
           path: profile/stats.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
+          # GITHUB_TOKEN only sees public repos; README_STATS_TOKEN (read-only PAT) adds the private ones.
+          # The fallback keeps the job working while the secret does not exist yet.
+          token: ${{ secrets.README_STATS_TOKEN || secrets.GITHUB_TOKEN }}
           # Keep the last good card instead of committing an error card on API failures.
           fail_on_error: true
 
@@ -34,9 +36,10 @@ jobs:
         uses: stats-organization/github-readme-stats-action@v2
         with:
           card: top-langs
-          options: username=${{ github.repository_owner }}&layout=compact&hide_border=true&bg_color=0f111a&title_color=c792ea&text_color=a6accd
+          # vibecoding-kit is excluded because its bundled JavaScript (~1.4 MB) drowned out every other language.
+          options: username=${{ github.repository_owner }}&layout=compact&hide_border=true&bg_color=0f111a&title_color=c792ea&text_color=a6accd&exclude_repo=vibecoding-kit
           path: profile/top-langs.svg
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.README_STATS_TOKEN || secrets.GITHUB_TOKEN }}
           fail_on_error: true
 
       - name: Commit cards
